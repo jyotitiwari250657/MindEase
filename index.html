@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MindEase — A free, always-on AI companion that checks in on how you're really doing, spots early signs of stress before they grow, and offers gentle, judgment-free ways to cope." />
+    <title>MindEase — Before the storm, we notice the quiet.</title>
+  </head>
+  <body class="bg-white text-black antialiased">
+    <!-- SVG Noise Displacement Filter (Adapted from Uiverse by ashif_6672) -->
+    <svg style="width: 0; height: 0; position: absolute; pointer-events: none;" aria-hidden="true">
+      <filter id="mindease-noise">
+        <feTurbulence
+          type="turbulence"
+          baseFrequency="0.8"
+          numOctaves="2"
+          seed="1"
+          stitchTiles="stitch"
+          result="turbulence"
+        ></feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="turbulence"
+          scale="25"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        ></feDisplacementMap>
+      </filter>
+    </svg>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
