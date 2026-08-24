@@ -5,7 +5,6 @@
 -- ============================================================================
 
 -- 1. Enable Required Extensions
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ============================================================================
@@ -66,7 +65,7 @@ WITH CHECK (true);
 -- 3. CHECKINS TABLE (TRD Section 4.2)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.checkins (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     type TEXT NOT NULL CHECK (type IN ('initial', 'periodic')),
     wellbeing_index SMALLINT NOT NULL CHECK (wellbeing_index BETWEEN 0 AND 100),
@@ -116,7 +115,7 @@ WITH CHECK (true);
 -- 4. CONVERSATIONS TABLE (TRD Section 4.3)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.conversations (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE RESTRICT,
     title TEXT NULL CHECK (char_length(title) <= 100),
     language TEXT NOT NULL DEFAULT 'en' CHECK (language IN ('en', 'hi', 'ta', 'bn', 'te', 'mr', 'gu', 'kn')),
@@ -163,7 +162,7 @@ WITH CHECK (true);
 -- 5. CHAT_MESSAGES TABLE (TRD Section 4.4)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.chat_messages (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     conversation_id UUID NOT NULL REFERENCES public.conversations(id) ON DELETE CASCADE,
     role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
     content TEXT NOT NULL CHECK (char_length(content) <= 8000),
@@ -223,7 +222,7 @@ WITH CHECK (true);
 -- 6. DELETION_LOG TABLE (Audit log for 72h window - TRD Section 4.5)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.deletion_log (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL,
     reason TEXT NULL CHECK (char_length(reason) <= 2000),
     requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -257,7 +256,7 @@ WITH CHECK (true);
 -- 7. MONITORING_EVENTS TABLE (Coarse signal logging - TRD Section 4.6)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.monitoring_events (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL,
     signal_type TEXT NOT NULL CHECK (signal_type IN ('login', 'resource_tap', 'crisis_flag', 'negative_sentiment')),
     detail JSONB NULL,
@@ -280,7 +279,7 @@ WITH CHECK (true);
 -- 8. RESOURCES TABLE (Curated Indian Mental Health Directory - TRD Section 4.7)
 -- ============================================================================
 CREATE TABLE IF NOT EXISTS public.resources (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     category TEXT NOT NULL CHECK (category IN ('helpline', 'chat_support', 'organization')),
     name_key TEXT NOT NULL,
     description_key TEXT NOT NULL,
