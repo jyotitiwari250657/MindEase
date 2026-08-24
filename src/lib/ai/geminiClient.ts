@@ -22,9 +22,22 @@ const GEMINI_MODELS = [
   'gemini-3.6-flash',
 ];
 
-const SYSTEM_INSTRUCTION_BASE = `You are the MindEase AI Companion, a deeply empathetic, restorative mental wellness ally designed for youth and adults in India.
+import type { LanguageCode } from '../../types';
+
+const LANGUAGE_NAMES: Record<LanguageCode, string> = {
+  en: 'English',
+  hi: 'Hindi (हिन्दी / Hinglish)',
+  ta: 'Tamil (தமிழ்)',
+  bn: 'Bengali (বাংলা)',
+  te: 'Telugu (తెలుగు)',
+  mr: 'Marathi (मराठी)',
+  gu: 'Gujarati (ગુજરાતી)',
+  kn: 'Kannada (ಕನ್ನಡ)',
+};
+
+const SYSTEM_INSTRUCTION_BASE = `You are the MindEase AI Companion, a deeply empathetic, restorative mental wellness ally designed for youth and adults across India.
 Your core principles:
-1. Mirror the user's language and script naturally: If the user speaks Hindi, Hinglish (Hindi written in English alphabet), or English, ALWAYS respond in the exact same language/style they used. Never force English when the user speaks Hindi/Hinglish.
+1. Mirror the user's language and script naturally: If the user speaks Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Hinglish, or English, ALWAYS respond warmly in the exact same language and script they used.
 2. Maintain a warm, grounding, non-judgmental, compassionate tone. Validate feelings gently.
 3. YOU ARE NOT A LICENSED THERAPIST OR MEDICAL DOCTOR. Never diagnose psychiatric conditions or prescribe medication.
 4. If the user mentions active suicidal ideation, self-harm, severe crisis, or feeling like ending their life:
@@ -67,7 +80,7 @@ function detectIsHindiOrHinglish(text: string): boolean {
  */
 export async function generateCompanionReply(
   messages: ChatMessageParam[],
-  preferredLanguage: 'en' | 'hi' = 'en'
+  preferredLanguage: LanguageCode = 'en'
 ): Promise<{ text: string; isCrisis: boolean }> {
   const latestMessage = messages[messages.length - 1]?.content || '';
 
@@ -220,17 +233,21 @@ export async function generateCompanionReply(
 /**
  * Generate narrative check-in reflection summary using Gemini with model fallback
  */
+/**
+ * Generate narrative check-in reflection summary using Gemini with model fallback
+ */
 export async function generateCheckInSummary(
   score: number,
   answersSummary: string,
-  language: 'en' | 'hi' = 'en'
+  language: LanguageCode = 'en'
 ): Promise<string> {
+  const langName = LANGUAGE_NAMES[language] || 'English';
   const prompt = `A user just completed a well-being check-in.
 Well-Being Index: ${score}/100.
 Context: ${answersSummary}
-Language: ${language === 'hi' ? 'Hindi' : 'English'}
+Language: ${langName}
 
-Provide a 2-sentence gentle, encouraging reflection on their emotional state and one small actionable self-care step (like a 3-minute breath pause or a quiet glass of water). Do not use bullet points or markdown headings. Respond in ${language === 'hi' ? 'Hindi' : 'English'}.`;
+Provide a 2-sentence gentle, encouraging reflection on their emotional state and one small actionable self-care step (like a 3-minute breath pause or a quiet glass of water). Do not use bullet points or markdown headings. Respond naturally in ${langName}.`;
 
   for (const model of GEMINI_MODELS) {
     try {
@@ -271,19 +288,34 @@ Provide a 2-sentence gentle, encouraging reflection on their emotional state and
   return getDefaultSummary(score, language);
 }
 
-function getDefaultSummary(score: number, language: 'en' | 'hi'): string {
+function getDefaultSummary(score: number, language: LanguageCode): string {
   if (score >= 70) {
-    return language === 'hi'
-      ? 'आपकी भावनात्मक स्थिति संतुलित और स्थिर महसूस हो रही है। अपनी इस सकारात्मक ऊर्जा को बनाए रखें।'
-      : 'Your baseline reflects steady balance and grounding today. Honor this calm space and keep nourishing yourself.';
+    if (language === 'hi') return 'आपकी भावनात्मक स्थिति संतुलित और स्थिर महसूस हो रही है। अपनी इस सकारात्मक ऊर्जा को बनाए रखें।';
+    if (language === 'ta') return 'உங்கள் உணர்ச்சி நிலை சமநிலையாகவும் அமைதியாகவும் உள்ளது. இந்த நேர்மறை ஆற்றலைத் தொடருங்கள்.';
+    if (language === 'bn') return 'আপনার মানসিক অবস্থা ভারসাম্যপূর্ণ ও শান্ত মনে হচ্ছে। এই ইতিবাচক শক্তি বজায় রাখুন।';
+    if (language === 'te') return 'మీ మానసిక స్థితి సమతుల్యంగా మరియు ప్రశాంతంగా ఉంది. ఈ సానుకూల శక్తిని కొనసాగించండి.';
+    if (language === 'mr') return 'तुमची भावनिक स्थिती संतुलित आणि स्थिर वाटत आहे. ही सकारात्मक ऊर्जा कायम ठेवा.';
+    if (language === 'gu') return 'તમારી ભાવનાત્મક સ્થિતિ સંતુલિત અને સ્થિર લાગે છે. આ સકારાત્મક ઊર્જા જાળવી રાખો.';
+    if (language === 'kn') return 'ನಿಮ್ಮ ಭಾವನಾತ್ಮಕ ಸ್ಥಿತಿ ಸಮತೋಲನದಲ್ಲಿದೆ ಮತ್ತು ಶಾಂತವಾಗಿದೆ. ಈ ಸಕಾರಾತ್ಮಕ ಶಕ್ತಿಯನ್ನು ಮುಂದುವರಿಸಿ.';
+    return 'Your baseline reflects steady balance and grounding today. Honor this calm space and keep nourishing yourself.';
   }
   if (score >= 45) {
-    return language === 'hi'
-      ? 'आप सामान्य दिनचर्या संभाल रहे हैं, लेकिन थोड़ा तनाव बना हुआ है। थोड़ी देर का विश्राम आपके लिए लाभकारी रहेगा।'
-      : 'You are navigating daily rhythms well, though some underlying strain is present. A gentle 3-minute breath break will help restore balance.';
+    if (language === 'hi') return 'आप सामान्य दिनचर्या संभाल रहे हैं, लेकिन थोड़ा तनाव बना हुआ है। थोड़ी देर का विश्राम आपके लिए लाभकारी रहेगा।';
+    if (language === 'ta') return 'நீங்கள் வழக்கம் போல் செயல்படுகிறீர்கள், ஆனால் சிறிது மன அழுத்தம் உள்ளது. ஒரு சிறிய இடைவேளை நல்லது.';
+    if (language === 'bn') return 'আপনি স্বাভাবিক কাজ করছেন, তবে কিছুটা চাপ রয়েছে। কিছুটা বিশ্রাম নেওয়া উপকারী হবে।';
+    if (language === 'te') return 'మీరు దినచర్యను కొనసాగిస్తున్నారు, కానీ కొంత ఒత్తిడి ఉంది. కాసేపు విశ్రాంతి తీసుకోవడం మంచిది.';
+    if (language === 'mr') return 'तुम्ही दैनंदिन कामे करत आहात, पण थोडा तणाव आहे. थोडी विश्रांती घेणे फायदेशीर ठरेल.';
+    if (language === 'gu') return 'તમે સામાન્ય દિનચર્યા સંભાળી રહ્યા છો, પણ થોડો તણાવ છે. થોડો આરામ ફાયદાકારક રહેશે.';
+    if (language === 'kn') return 'ನೀವು ದಿನಚರಿಯನ್ನು ನಿಭಾಯಿಸುತ್ತಿದ್ದೀರಿ, ಆದರೆ ಸ್ವಲ್ಪ ಒತ್ತಡವಿದೆ. ಸ್ವಲ್ಪ ವಿಶ್ರಾಂತಿ ಪಡೆಯುವುದು ಒಳ್ಳೆಯದು.';
+    return 'You are navigating daily rhythms well, though some underlying strain is present. A gentle 3-minute breath break will help restore balance.';
   }
-  return language === 'hi'
-    ? 'आपका मन थोड़ा थका हुआ और भारी लग रहा है। कृपया स्वयं के प्रति कोमल रहें और थोड़ा विश्राम लें।'
-    : 'Your well-being index indicates notable heaviness or fatigue today. Please give yourself permission to pause and rest.';
+  if (language === 'hi') return 'आपका मन थोड़ा थका हुआ और भारी लग रहा है। कृपया स्वयं के प्रति कोमल रहें और थोड़ा विश्राम लें।';
+  if (language === 'ta') return 'உங்கள் மனம் சோர்வாகவும் பாரமாகவும் இருப்பது போல் தெரிகிறது. தயவுசெய்து சிறிது ஓய்வெடுங்கள்.';
+  if (language === 'bn') return 'আপনার মন ক্লান্ত ও ভারাক্রান্ত মনে হচ্ছে। অনুগ্রহ করে নিজের যত্ন নিন এবং বিশ্রাম নিন।';
+  if (language === 'te') return 'మీ మనస్సు అలసిపోయినట్లు మరియు భారంగా అనిపిస్తోంది. దయచేసి కొంత విశ్రాంతి తీసుకోండి.';
+  if (language === 'mr') return 'तुमचे मन थोडे थकलेले आणि जड वाटत आहे. कृपया स्वतःची काळजी घ्या आणि विश्रांती घ्या.';
+  if (language === 'gu') return 'તમારું મન થોડું થાકેલું અને ભારે લાગે છે. કૃપા કરીને પોતાની કાળજી રાખો અને આરામ કરો.';
+  if (language === 'kn') return 'ನಿಮ್ಮ ಮನಸ್ಸು ದಣಿದಂತೆ ಮತ್ತು ಭಾರವಾಗಿ ಕಾಣುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ.';
+  return 'Your well-being index indicates notable heaviness or fatigue today. Please give yourself permission to pause and rest.';
 }
 

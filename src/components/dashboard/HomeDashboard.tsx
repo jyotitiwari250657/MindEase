@@ -57,11 +57,42 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   const strokeDashoffset = circumference - (scoreValue / 100) * circumference;
 
   const getScoreTheme = (score: number) => {
+    const getStatusLabel = (tier: 'good' | 'mod' | 'low') => {
+      if (tier === 'good') {
+        if (language === 'hi') return 'संतुलित एवं शांत';
+        if (language === 'ta') return 'சமநிலையான & அமைதியானது';
+        if (language === 'bn') return 'ভারসাম্যপূর্ণ ও শান্ত';
+        if (language === 'te') return 'సమతుల్య & ప్రశాంతత';
+        if (language === 'mr') return 'संतुलित आणि शांत';
+        if (language === 'gu') return 'સંતુલિત અને શાંત';
+        if (language === 'kn') return 'ಸಮತೋಲನ ಮತ್ತು ಶಾಂತ';
+        return 'Balanced & Grounded';
+      }
+      if (tier === 'mod') {
+        if (language === 'hi') return 'सामान्य मनोस्थिति';
+        if (language === 'ta') return 'மிதமான சமநிலை';
+        if (language === 'bn') return 'মাঝারি ভারসাম্য';
+        if (language === 'te') return 'మధ్యస్థ సమతుల్యత';
+        if (language === 'mr') return 'मध्यम संतुलन';
+        if (language === 'gu') return 'મધ્યમ સંતુલન';
+        if (language === 'kn') return 'ಮಧ್ಯಮ ಸಮತೋಲನ';
+        return 'Moderate Balance';
+      }
+      if (language === 'hi') return 'तनाव संकेत';
+      if (language === 'ta') return 'மன அழுத்த எச்சரிக்கை';
+      if (language === 'bn') return 'মানসিক চাপ চিহ্নিত';
+      if (language === 'te') return 'ఒత్తిడి సంకేతం';
+      if (language === 'mr') return 'तणावाचा इशारा';
+      if (language === 'gu') return 'તણાવ સંકેત';
+      if (language === 'kn') return 'ಒತ್ತಡದ ಸೂಚನೆ';
+      return 'Stress Detected';
+    };
+
     if (score >= 70) {
       return {
         strokeColor: '#059669',
         badgeBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-        label: language === 'hi' ? 'संतुलित एवं शांत' : 'Balanced & Grounded',
+        label: getStatusLabel('good'),
         barGradient: 'from-emerald-400 to-emerald-600',
         glowColor: 'rgba(16, 185, 129, 0.3)',
       };
@@ -70,7 +101,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       return {
         strokeColor: '#d97706',
         badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
-        label: language === 'hi' ? 'सामान्य मनोस्थिति' : 'Moderate Balance',
+        label: getStatusLabel('mod'),
         barGradient: 'from-amber-400 to-amber-600',
         glowColor: 'rgba(245, 158, 11, 0.3)',
       };
@@ -78,7 +109,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     return {
       strokeColor: '#e11d48',
       badgeBg: 'bg-rose-50 text-rose-800 border-rose-200',
-      label: language === 'hi' ? 'तनाव संकेत' : 'Stress Detected',
+      label: getStatusLabel('low'),
       barGradient: 'from-rose-400 to-rose-600',
       glowColor: 'rgba(225, 29, 72, 0.3)',
     };

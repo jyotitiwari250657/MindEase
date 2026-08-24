@@ -10,6 +10,25 @@ interface LanguageSelectionModalProps {
   onProceed?: () => void;
 }
 
+interface LanguageOption {
+  code: LanguageCode;
+  nameNative: string;
+  nameEn: string;
+  region: string;
+  subtext: string;
+}
+
+const supportedLanguages: LanguageOption[] = [
+  { code: 'en', nameNative: 'English', nameEn: 'English', region: 'Global', subtext: 'English Interface' },
+  { code: 'hi', nameNative: 'हिन्दी', nameEn: 'Hindi', region: 'भारत', subtext: 'हिंदी इंटरफ़ेस' },
+  { code: 'ta', nameNative: 'தமிழ்', nameEn: 'Tamil', region: 'தமிழ்நாடு', subtext: 'தமிழ் இடைமுகம்' },
+  { code: 'bn', nameNative: 'বাংলা', nameEn: 'Bengali', region: 'পশ্চিমবঙ্গ / ভারত', subtext: 'বাংলা ইন্টারফেস' },
+  { code: 'te', nameNative: 'తెలుగు', nameEn: 'Telugu', region: 'ఆంధ్రప్రదేశ్ / తెలంగాణ', subtext: 'తెలుగు ఇంటర్‌ఫేస్' },
+  { code: 'mr', nameNative: 'मराठी', nameEn: 'Marathi', region: 'महाराष्ट्र', subtext: 'मराठी इंटरफेस' },
+  { code: 'gu', nameNative: 'ગુજરાતી', nameEn: 'Gujarati', region: 'ગુજરાત', subtext: 'ગુજરાતી ઇન્ટરફેસ' },
+  { code: 'kn', nameNative: 'ಕನ್ನಡ', nameEn: 'Kannada', region: 'ಕರ್ನಾಟಕ', subtext: 'ಕನ್ನಡ ಇಂಟರ್ಫೇಸ್' },
+];
+
 export const LanguageSelectionModal: React.FC<LanguageSelectionModalProps> = ({
   isOpen,
   onClose,
@@ -36,7 +55,7 @@ export const LanguageSelectionModal: React.FC<LanguageSelectionModalProps> = ({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-rise"
     >
-      <div className="relative w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-100 text-center">
+      <div className="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-stone-100 text-center max-h-[90vh] flex flex-col">
         {/* Close Button */}
         <button
           type="button"
@@ -47,68 +66,57 @@ export const LanguageSelectionModal: React.FC<LanguageSelectionModalProps> = ({
           <X className="w-4 h-4" />
         </button>
 
-        <div className="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-4 text-black">
+        <div className="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-black">
           <Globe2 className="w-6 h-6" />
         </div>
 
-        <h2 className="font-serif text-2xl sm:text-3xl text-black mb-2 tracking-tight">
+        <h2 className="font-serif text-2xl sm:text-3xl text-black mb-1 tracking-tight">
           {t('onboarding_lang_title')}
         </h2>
-        <p className="text-xs sm:text-sm text-[#6F6F6F] max-w-sm mx-auto mb-6 leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#6F6F6F] max-w-sm mx-auto mb-5 leading-relaxed">
           {t('onboarding_lang_subtitle')}
         </p>
 
-        {/* Language Option Cards */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          {/* English */}
-          <button
-            type="button"
-            onClick={() => handleSelectLanguage('en')}
-            className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between h-28 relative ${
-              language === 'en'
-                ? 'border-black bg-stone-50 shadow-sm'
-                : 'border-stone-200 hover:border-stone-400 bg-white'
-            }`}
-          >
-            {language === 'en' && (
-              <span className="absolute top-3 right-3 w-5 h-5 rounded-full bg-black text-white flex items-center justify-center">
-                <Check className="w-3 h-3" />
-              </span>
-            )}
-            <span className="text-xs text-stone-500 font-medium">Global</span>
-            <div>
-              <span className="block font-serif text-xl text-black">English</span>
-              <span className="text-xs text-stone-600">English Interface</span>
-            </div>
-          </button>
-
-          {/* Hindi */}
-          <button
-            type="button"
-            onClick={() => handleSelectLanguage('hi')}
-            className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between h-28 relative ${
-              language === 'hi'
-                ? 'border-black bg-stone-50 shadow-sm'
-                : 'border-stone-200 hover:border-stone-400 bg-white'
-            }`}
-          >
-            {language === 'hi' && (
-              <span className="absolute top-3 right-3 w-5 h-5 rounded-full bg-black text-white flex items-center justify-center">
-                <Check className="w-3 h-3" />
-              </span>
-            )}
-            <span className="text-xs text-stone-500 font-medium">भारत</span>
-            <div>
-              <span className="block font-serif text-xl text-black">हिन्दी</span>
-              <span className="text-xs text-stone-600">हिंदी इंटरफ़ेस</span>
-            </div>
-          </button>
+        {/* Language Option Cards Grid */}
+        <div className="grid grid-cols-2 gap-3 mb-6 overflow-y-auto max-h-[46vh] pr-1 py-1">
+          {supportedLanguages.map((langOpt) => {
+            const isSelected = language === langOpt.code;
+            return (
+              <button
+                key={langOpt.code}
+                type="button"
+                onClick={() => handleSelectLanguage(langOpt.code)}
+                className={`p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer flex flex-col justify-between h-24 relative ${
+                  isSelected
+                    ? 'border-black bg-stone-50 shadow-sm'
+                    : 'border-stone-200 hover:border-stone-400 bg-white'
+                }`}
+              >
+                {isSelected && (
+                  <span className="absolute top-2.5 right-2.5 w-4 h-4 rounded-full bg-black text-white flex items-center justify-center">
+                    <Check className="w-2.5 h-2.5" />
+                  </span>
+                )}
+                <span className="text-[10px] text-stone-500 font-medium truncate pr-4">
+                  {langOpt.region}
+                </span>
+                <div>
+                  <span className="block font-serif text-lg leading-tight text-black">
+                    {langOpt.nameNative}
+                  </span>
+                  <span className="text-[11px] text-stone-600 truncate block">
+                    {langOpt.nameEn} ({langOpt.code.toUpperCase()})
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
 
         <button
           type="button"
           onClick={() => (onProceed ? onProceed() : onClose())}
-          className="w-full rounded-full py-3.5 bg-black text-white hover:scale-[1.02] transition-transform cursor-pointer font-medium text-sm shadow-md"
+          className="w-full rounded-full py-3.5 bg-black text-white hover:scale-[1.02] transition-transform cursor-pointer font-medium text-sm shadow-md shrink-0"
         >
           {t('next')}
         </button>

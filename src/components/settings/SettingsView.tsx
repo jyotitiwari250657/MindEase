@@ -106,7 +106,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLanguageModal 
           <div>
             <h3 className="font-serif text-lg text-black">{t('settings_lang_label')}</h3>
             <p className="text-xs text-[#6F6F6F]">
-              Current: {language === 'hi' ? 'हिन्दी (Hindi)' : 'English (Global)'}
+              Current:{' '}
+              {language === 'hi'
+                ? 'हिन्दी (Hindi)'
+                : language === 'ta'
+                ? 'தமிழ் (Tamil)'
+                : language === 'bn'
+                ? 'বাংলা (Bengali)'
+                : language === 'te'
+                ? 'తెలుగు (Telugu)'
+                : language === 'mr'
+                ? 'मराठी (Marathi)'
+                : language === 'gu'
+                ? 'ગુજરાતી (Gujarati)'
+                : language === 'kn'
+                ? 'ಕನ್ನಡ (Kannada)'
+                : 'English (Global)'}
             </p>
           </div>
         </div>

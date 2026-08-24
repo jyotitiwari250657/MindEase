@@ -113,7 +113,23 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-stone-200/80 hover:border-black text-xs font-medium text-stone-800 bg-white/90 hover:bg-white transition-colors cursor-pointer shadow-sm"
           >
             <Globe className="w-3.5 h-3.5 text-stone-600" />
-            <span>{language === 'hi' ? 'हिन्दी' : 'EN'}</span>
+            <span>
+              {language === 'hi'
+                ? 'हिन्दी'
+                : language === 'ta'
+                ? 'தமிழ்'
+                : language === 'bn'
+                ? 'বাংলা'
+                : language === 'te'
+                ? 'తెలుగు'
+                : language === 'mr'
+                ? 'मराठी'
+                : language === 'gu'
+                ? 'ગુજરાતી'
+                : language === 'kn'
+                ? 'ಕನ್ನಡ'
+                : 'EN'}
+            </span>
           </button>
 
           {/* Start Check-In CTA */}

@@ -1,10 +1,22 @@
 import { en, type TranslationKey } from './dictionaries/en';
 import { hi } from './dictionaries/hi';
+import { ta } from './dictionaries/ta';
+import { bn } from './dictionaries/bn';
+import { te } from './dictionaries/te';
+import { mr } from './dictionaries/mr';
+import { gu } from './dictionaries/gu';
+import { kn } from './dictionaries/kn';
 import type { LanguageCode } from '../../types';
 
 const dictionaries: Record<LanguageCode, Record<TranslationKey, string>> = {
   en,
   hi,
+  ta,
+  bn,
+  te,
+  mr,
+  gu,
+  kn,
 };
 
 export function translate(

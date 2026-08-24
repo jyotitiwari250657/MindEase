@@ -1,6 +1,4 @@
-// Database & Domain Models matching TRD Section 4 & PRD Section 9
-
-export type LanguageCode = 'en' | 'hi';
+export type LanguageCode = 'en' | 'hi' | 'ta' | 'bn' | 'te' | 'mr' | 'gu' | 'kn';
 
 export type CheckInType = 'initial' | 'periodic';
 

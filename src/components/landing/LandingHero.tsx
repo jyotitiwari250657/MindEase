@@ -11,7 +11,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   onStartCheckIn,
   onLoginWithGoogle,
 }) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
   const animationFrameId = useRef<number | null>(null);
@@ -97,6 +97,88 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     }
   };
 
+  const renderHeadline = () => {
+    switch (language) {
+      case 'hi':
+        return (
+          <>
+            तूफान आने से <span className="italic text-[#6F6F6F]">पहले</span>, हम{' '}
+            <span className="italic text-[#6F6F6F]">खामोशी</span> को पहचानते हैं।
+          </>
+        );
+      case 'ta':
+        return (
+          <>
+            புயல் வீசுவதற்கு <span className="italic text-[#6F6F6F]">முன்</span>, நாம்{' '}
+            <span className="italic text-[#6F6F6F]">அமைதியைக்</span> கவனிக்கிறோம்.
+          </>
+        );
+      case 'bn':
+        return (
+          <>
+            ঝড়ের <span className="italic text-[#6F6F6F]">আগে</span>, ನಾವು{' '}
+            <span className="italic text-[#6F6F6F]">নীরবতাকে</span> উপলব্ধি করি।
+          </>
+        );
+      case 'te':
+        return (
+          <>
+            తుఫాను రాకముందే <span className="italic text-[#6F6F6F]">ముందు</span>, మేము{' '}
+            <span className="italic text-[#6F6F6F]">నిశ్శబ్దాన్ని</span> గమనిస్తాము.
+          </>
+        );
+      case 'mr':
+        return (
+          <>
+            वादळापूर्वी <span className="italic text-[#6F6F6F]">आधी</span>, आम्ही{' '}
+            <span className="italic text-[#6F6F6F]">शांतता</span> ओळखतो.
+          </>
+        );
+      case 'gu':
+        return (
+          <>
+            તોફાન આવે તે <span className="italic text-[#6F6F6F]">પહેલાં</span>, અમે{' '}
+            <span className="italic text-[#6F6F6F]">શાંતિને</span> ઓળખીએ છીએ.
+          </>
+        );
+      case 'kn':
+        return (
+          <>
+            ಬಿರುಗಾಳಿ ಬರುವ <span className="italic text-[#6F6F6F]">ಮುನ್ನ</span>, ನಾವು{' '}
+            <span className="italic text-[#6F6F6F]">ಮೌನವನ್ನು</span> ಗಮನಿಸುತ್ತೇವೆ.
+          </>
+        );
+      default:
+        return (
+          <>
+            Before <span className="italic text-[#6F6F6F]">the storm</span>, we notice{' '}
+            <span className="italic text-[#6F6F6F]">the quiet</span>.
+          </>
+        );
+    }
+  };
+
+  const renderDescription = () => {
+    switch (language) {
+      case 'hi':
+        return 'एक निःशुल्क, हमेशा उपलब्ध AI साथी जो आपकी मानसिक स्थिति को समझता है, तनाव के शुरुआती संकेतों को पहचानता है, और कोमल, बिना किसी पूर्वाग्रह के राहत के उपाय पेश करता है — भारतीय हेल्पलाइन सिर्फ एक टैप दूर।';
+      case 'ta':
+        return 'இந்திய இளைஞர்களுக்கான 24×7 இலவச மனநல AI தோழன் — மன அழுத்தம் அதிகரிக்கும் முன்பே அதை கண்டறிந்து எளிய பயிற்சிகளை வழங்குகிறது.';
+      case 'bn':
+        return 'একটি সর্বদা বিনামূল্যে উপলব্ধ AI সঙ্গী যা আপনার মানসিক অবস্থা বোঝে এবং মানসিক চাপ কমাতে সাহায্য করে — ভারতীয় হেল্পলাইন এক ট্যাপে উপলব্ধ।';
+      case 'te':
+        return 'మీ మానసిక స్థితిని అర్థం చేసుకునే 24×7 ఉచిత AI మిత్రుడు — ఒత్తిడిని ముందే గుర్తించి ఉపశమన పద్ధతులను అందిస్తుంది.';
+      case 'mr':
+        return 'तुमची मानसिक स्थिती समजून घेणारा २४×७ विनामूल्य AI मित्र — तणाव वाढण्यापूर्वीच ओळखतो आणि मनाला शांत करतो.';
+      case 'gu':
+        return 'તમારી માનસિક સ્થિતિને સમજતો 24×7 મફત AI સાથી — તણાવના પ્રારંભિક સંકેતોને ઓળખીને મનને શાંતિ આપે છે.';
+      case 'kn':
+        return 'ನಿಮ್ಮ ಮನಸ್ಥಿತಿಯನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ 24×7 ಉಚಿತ AI ಮಿತ್ರ — ಒತ್ತಡವನ್ನು ಮುಂಚಿತವಾಗಿಯೇ ಗುರುತಿಸಿ ಶಾಂತಿ ನೀಡುತ್ತದೆ.';
+      default:
+        return "A free, always-on AI companion that checks in on how you're really doing, spots early signs of stress before they grow, and offers gentle, judgment-free ways to cope — with trusted Indian helplines only one tap away.";
+    }
+  };
+
   return (
     <>
       {/* Video Background Layer (z-0) - stretches completely from top (0px) to bottom */}
@@ -147,26 +229,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           className="font-serif text-5xl sm:text-7xl md:text-8xl font-normal max-w-7xl text-[#000000] animate-fade-rise select-none"
           style={{ lineHeight: 0.95, letterSpacing: '-2.46px' }}
         >
-          {language === 'hi' ? (
-            <>
-              तूफान आने से <span className="italic text-[#6F6F6F]">पहले</span>, हम{' '}
-              <span className="italic text-[#6F6F6F]">खामोशी</span> को पहचानते हैं।
-            </>
-          ) : (
-            <>
-              Before <span className="italic text-[#6F6F6F]">the storm</span>, we notice{' '}
-              <span className="italic text-[#6F6F6F]">the quiet</span>.
-            </>
-          )}
+          {renderHeadline()}
         </h1>
 
         <p
           id="hero-description"
           className="text-base sm:text-lg max-w-2xl mt-8 leading-relaxed text-[#6F6F6F] animate-fade-rise-delay"
         >
-          {language === 'hi'
-            ? 'एक निःशुल्क, हमेशा उपलब्ध AI साथी जो आपकी मानसिक स्थिति को समझता है, तनाव के शुरुआती संकेतों को पहचानता है, और कोमल, बिना किसी पूर्वाग्रह के राहत के उपाय पेश करता है — भारतीय हेल्पलाइन सिर्फ एक टैप दूर।'
-            : "A free, always-on AI companion that checks in on how you're really doing, spots early signs of stress before they grow, and offers gentle, judgment-free ways to cope — with trusted Indian helplines only one tap away."}
+          {renderDescription()}
         </p>
 
         {/* Action Buttons: Start Check-In & Google Sign-In */}
@@ -178,7 +248,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             className="rounded-full px-10 py-4 sm:py-5 text-sm sm:text-base bg-black text-white hover:scale-[1.03] transition-transform cursor-pointer font-medium focus:outline-none focus:ring-2 focus:ring-black/20 shadow-lg flex items-center justify-center gap-2 w-full sm:w-auto"
           >
             <Sparkles className="w-4 h-4 text-emerald-400" />
-            <span>{language === 'hi' ? 'चेक-इन शुरू करें' : 'Start Check-In'}</span>
+            <span>{t('nav_start_checkin')}</span>
           </button>
 
           {onLoginWithGoogle && (
@@ -206,7 +276,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>{language === 'hi' ? 'Google से आगे बढ़ें' : 'Continue with Google'}</span>
+              <span>{t('landing_cta_google')}</span>
             </button>
           )}
         </div>

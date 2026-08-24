@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { periodicCheckInQuestions } from '../../lib/questions/questionBank';
+import { periodicCheckInQuestions, getQuestionPrompt, getOptionLabel } from '../../lib/questions/questionBank';
 import { MockBackendEngine } from '../../lib/storage/mockBackend';
 import { generateCheckInSummary } from '../../lib/ai/geminiClient';
 import type { CheckIn } from '../../types';
@@ -106,7 +106,7 @@ export const CheckInFlow: React.FC<CheckInFlowProps> = ({ onCancel, onCompleted 
         ) : (
           <div>
             <h2 className="font-serif text-2xl sm:text-3xl text-black mb-6 tracking-tight leading-snug">
-              {language === 'hi' ? currentQ.promptHi : currentQ.promptEn}
+              {getQuestionPrompt(currentQ, language)}
             </h2>
 
             {currentQ.type === 'likert' && currentQ.options && (
@@ -135,7 +135,7 @@ export const CheckInFlow: React.FC<CheckInFlowProps> = ({ onCancel, onCompleted 
                           {idx + 1}
                         </span>
                         <span className="text-xs sm:text-sm font-medium">
-                          {language === 'hi' ? opt.labelHi : opt.labelEn}
+                          {getOptionLabel(opt, language)}
                         </span>
                       </div>
 

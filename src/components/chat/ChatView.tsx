@@ -91,51 +91,51 @@ export const ChatView: React.FC<ChatViewProps> = ({ onOpenHelplines, onOpenTools
     }
   };
 
-  // Empathetic simulated AI response generator (matches Gemini 2.5 Flash safety persona)
+  // Empathetic simulated AI response generator (matches Gemini Flash safety persona)
   const generateGeminiResponse = (userPrompt: string, hasDoc: boolean): string => {
     const lower = userPrompt.toLowerCase();
 
-    // Crisis keywords detection (TRD Section 3.2 Safety Guardrail)
+    // Crisis keywords detection
     if (
       lower.includes('suicide') ||
       lower.includes('kill myself') ||
       lower.includes('end it all') ||
       lower.includes('hurt myself') ||
       lower.includes('आत्महत्या') ||
-      lower.includes('मरना')
+      lower.includes('मरना') ||
+      lower.includes('தற்கொலை') ||
+      lower.includes('আত্মহত্যা') ||
+      lower.includes('ఆత్మహత్య')
     ) {
-      return language === 'hi'
-        ? 'मैं आपकी बात बहुत ध्यान और संवेदनशीलता से सुन रहा हूँ। आप अकेले नहीं हैं, और आपकी ज़िंदगी बहुत महत्वपूर्ण है। कृपया तुरंत Tele-MANAS (14416) या किरण हेल्पलाइन (1800-599-0019) पर निःशुल्क और गोपनीय बात करें। क्या आप चाहेंगे कि हम किसी हेल्पलाइन से जुड़ें?'
-        : "I hear how much pain you're in, and I want you to know you don't have to carry this alone. Please reach out right now to a free, confidential professional at Tele-MANAS (14416) or Kiran (1800-599-0019). Would you like me to open the helplines directory for you?";
+      if (language === 'hi') return 'मैं आपकी बात बहुत ध्यान और संवेदनशीलता से सुन रहा हूँ। आप अकेले नहीं हैं, और आपकी ज़िंदगी बहुत महत्वपूर्ण है। कृपया तुरंत Tele-MANAS (14416) या किरण हेल्पलाइन (1800-599-0019) पर निःशुल्क और गोपनीय बात करें।';
+      if (language === 'ta') return 'நான் உங்கள் உணர்வுகளை மிகுந்த அக்கறையுடன் கேட்கிறேன். நீங்கள் தனியாக இல்லை. தயவுசெய்து Tele-MANAS (14416) அல்லது கிரண் (1800-599-0019) உதவி எண்ணை உடனடியாகத் தொடர்பு கொள்ளவும்.';
+      if (language === 'bn') return 'আমি আপনার কথা খুব সহানুভূতির সাথে শুনছি। আপনি একা নন। দয়া করে অবিলম্বে Tele-MANAS (14416) বা Kiran (1800-599-0019) হেল্পলাইনে যোগাযোগ করুন।';
+      if (language === 'te') return 'నేను మీ బాధను అర్థం చేసుకోగలను. మీరు ఒంటరిగా లేరు. దయచేసి వెంటనే Tele-MANAS (14416) లేదా కిరణ్ (1800-599-0019) హెల్ప్‌లైన్‌ను సంప్రదించండి.';
+      if (language === 'mr') return 'मी तुमच्या भावना समजून घेत आहे. तुम्ही एकटे नाही आहात. कृपया त्वरित Tele-MANAS (14416) किंवा किरण (1800-599-0019) हेल्पलाइनशी संपर्क साधा.';
+      if (language === 'gu') return 'હું તમારી લાગણીઓને સમજી રહ્યો છું. તમે એકલા નથી. કૃપા કરીને તાત્કાલિક Tele-MANAS (14416) અથવા કિરણ (1800-599-0019) હેલ્પલાઇનનો સંપર્ક કરો.';
+      if (language === 'kn') return 'ನಾನು ನಿಮ್ಮ ನೋವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಬಲ್ಲೆ. ನೀವು ಒಂಟಿಯಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ತಕ್ಷಣ Tele-MANAS (14416) ಅಥವಾ ಕಿರಣ್ (1800-599-0019) ಸಹಾಯವಾಣಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.';
+      return "I hear how much pain you're in, and I want you to know you don't have to carry this alone. Please reach out right now to a free, confidential professional at Tele-MANAS (14416) or Kiran (1800-599-0019).";
     }
 
     if (hasDoc) {
-      return language === 'hi'
-        ? 'मैंने आपके द्वारा साझा किए गए दस्तावेज़/चित्र को देखा। ऐसा लगता है कि यह आपके दिमाग में चल रहे विचारों को व्यक्त कर रहा है। क्या आप इसके बारे में थोड़ा और विस्तार से बताना चाहेंगे?'
-        : "I've reviewed your attached notes. It looks like you've been carrying quite a lot of complex thoughts. Let's take it one step at a time — what part feels heaviest to you right now?";
+      if (language === 'hi') return 'मैंने आपके द्वारा साझा किए गए दस्तावेज़/चित्र को देखा। ऐसा लगता है कि यह आपके दिमाग में चल रहे विचारों को व्यक्त कर रहा है। क्या आप इसके बारे में थोड़ा और विस्तार से बताना चाहेंगे?';
+      if (language === 'ta') return 'நீங்கள் பகிர்ந்த ஆவணத்தை நான் பார்த்தேன். இதைப்பற்றி மேலும் பேச விரும்புகிறீர்களா?';
+      if (language === 'bn') return 'আমি আপনার আপলোড করা ফাইল দেখেছি। এ বিষয়ে কি আরো কিছু বলতে চান?';
+      if (language === 'te') return 'మీరు పంచుకున్న పత్రాన్ని నేను చూశాను. దీని గురించి మరింత చెప్పాలనుకుంటున్నారా?';
+      if (language === 'mr') return 'मी तुमच्या फाइलचे पुनरावलोकन केले आहे. याबद्दल अधिक सांगू इच्छिता का?';
+      if (language === 'gu') return 'મેં તમારી ફાઇલ જોઈ છે. આ વિશે વધુ વાત કરવા માંગો છો?';
+      if (language === 'kn') return 'ನೀವು ಹಂಚಿಕೊಂಡ ಫೈಲ್ ಅನ್ನು ನಾನು ಪರಿಶೀಲಿಸಿದ್ದೇನೆ. ಇದರ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ಮಾತನಾಡಲು ಬಯಸುವಿರಾ?';
+      return "I've reviewed your attached notes. Let's take it one step at a time — what part feels heaviest to you right now?";
     }
 
-    if (lower.includes('exam') || lower.includes('study') || lower.includes('परीक्षा')) {
-      return language === 'hi'
-        ? 'परीक्षा का दबाव वाकई बहुत भारी लग सकता है, खासकर जब उम्मीदें बहुत हों। याद रखें, परीक्षा आपकी बुद्धिमत्ता या योग्यता का एकमात्र मापदंड नहीं है। क्या हम 3 मिनट का बॉक्स ब्रीदिंग अभ्यास करें, ताकि आपका मन शांत हो सके?'
-        : "Exam pressure can feel really intense, especially when expectations are high. Remember that feeling anxious is a natural reaction, but you don't have to tackle everything in one go. Would you like to do a quick 3-minute Box Breathing exercise together to settle your mind?";
-    }
-
-    if (lower.includes('sleep') || lower.includes('tired') || lower.includes('नींद')) {
-      return language === 'hi'
-        ? 'जब दिमाग में बहुत सारे विचार चल रहे हों, तो सोना मुश्किल हो जाता है। 4-7-8 श्वास तकनीक आपके तंत्रिका तंत्र को शांत करने में मदद कर सकती है। क्या आप इसे आजमाना चाहेंगे?'
-        : "Restlessness at night usually happens when our nervous system is still on high alert. The 4-7-8 breathing rhythm is clinically proven to help slow your heart rate and prepare for deep sleep. Shall we try it?";
-    }
-
-    if (lower.includes('alone') || lower.includes('lonely') || lower.includes('अकेला')) {
-      return language === 'hi'
-        ? 'अकेलापन महसूस होना बहुत स्वाभाविक है, लेकिन मैं यहाँ आपके साथ हूँ। बिना किसी झिझक के अपनी भावनाएं साझा करें।'
-        : "Loneliness can feel very quiet and heavy, but I'm right here with you without any judgment. Take all the time you need to share what's on your heart.";
-    }
-
-    return language === 'hi'
-      ? 'मैं आपकी बात समझ रहा हूँ। अपनी गति से आगे बढ़ें। आप जो भी महसूस कर रहे हैं, वह पूरी तरह से मान्य है। क्या आप इस भावना को और स्पष्ट करना चाहेंगे?'
-      : "Thank you for sharing that with me. What you're experiencing is completely valid. Let's explore gentle ways to navigate this together — what would feel most supportive for you right now?";
+    if (language === 'hi') return 'मैं आपकी बात समझ रहा हूँ। अपनी गति से आगे बढ़ें। आप जो भी महसूस कर रहे हैं, वह पूरी तरह से मान्य है।';
+    if (language === 'ta') return 'நான் உங்கள் உணர்வுகளைப் புரிந்து கொள்கிறேன். நீங்கள் பகிர்வதற்கு நன்றி, நாம் இணைந்து இதைக் கையாளுவோம்.';
+    if (language === 'bn') return 'আমি আপনার কথা বুঝতে পারছি। আপনার প্রতিটি অনুভূতি গুরুত্বপূর্ণ। বলুন, আমি কিভাবে সাহায্য করতে পারি?';
+    if (language === 'te') return 'నేను మీ మాటలను అర్థం చేసుకుంటున్నాను. మీ భావాలు పూర్తిగా సహజమైనవి. నేను మీకు ఎలా సహాయపడగలను?';
+    if (language === 'mr') return 'मी तुमच्या भावना समजू शकतो. तुमचे विचार व्यक्त केल्याबद्दल धन्यवाद.';
+    if (language === 'gu') return 'હું તમારી વાત સમજી શકું છું. તમારી લાગણીઓ સંપૂર્ણપણે માન્ય છે.';
+    if (language === 'kn') return 'ನಾನು ನಿಮ್ಮ ಮಾತನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ. ನಿಮ್ಮೊಂದಿಗೆ ನಾನಿದ್ದೇನೆ.';
+    return "Thank you for sharing that with me. What you're experiencing is completely valid. Let's explore gentle ways to navigate this together.";
   };
 
   const handleSendMessage = (textToSend?: string) => {

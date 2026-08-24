@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { initialAssessmentQuestions } from '../../lib/questions/questionBank';
+import { initialAssessmentQuestions, getQuestionPrompt, getOptionLabel } from '../../lib/questions/questionBank';
 import { MockBackendEngine } from '../../lib/storage/mockBackend';
 import { generateCheckInSummary } from '../../lib/ai/geminiClient';
 import type { CheckIn } from '../../types';
@@ -140,7 +140,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
 
             {/* Question Prompt */}
             <h3 className="font-serif text-2xl sm:text-3xl text-black mb-6 tracking-tight leading-snug">
-              {language === 'hi' ? currentQ.promptHi : currentQ.promptEn}
+              {getQuestionPrompt(currentQ, language)}
             </h3>
 
             {/* Options or Text Area */}
@@ -160,7 +160,7 @@ export const InitialAssessmentModal: React.FC<InitialAssessmentModalProps> = ({
                       }`}
                     >
                       <span className="text-sm font-medium">
-                        {language === 'hi' ? opt.labelHi : opt.labelEn}
+                        {getOptionLabel(opt, language)}
                       </span>
                       {isSelected && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
                     </button>
