@@ -8,6 +8,7 @@ import type {
   CheckInType,
 } from '../../types';
 import { calculateWellBeingIndex, generateReflectiveSummary } from '../questions/questionBank';
+import { supabase } from '../supabaseClient';
 
 const STORAGE_KEYS = {
   PROFILE: 'mindease_profile',
@@ -17,9 +18,20 @@ const STORAGE_KEYS = {
   DELETION_LOG: 'mindease_deletion_log',
 };
 
+function generateUUID(): string {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 // Initial Mock Profile
 const defaultProfile: UserProfile = {
-  id: 'usr_mindease_demo_01',
+  id: '00000000-0000-4000-a000-000000000001',
   email: 'student@mindease.in',
   display_name: 'Aarav',
   avatar_initials: 'A',
@@ -40,7 +52,7 @@ const defaultProfile: UserProfile = {
 // Initial Seed Check-Ins
 const defaultCheckIns: CheckIn[] = [
   {
-    id: 'ck_seed_01',
+    id: '11111111-1111-4000-a000-000000000001',
     user_id: defaultProfile.id,
     type: 'initial',
     wellbeing_index: 68,
@@ -52,7 +64,7 @@ const defaultCheckIns: CheckIn[] = [
     created_at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: 'ck_seed_02',
+    id: '11111111-1111-4000-a000-000000000002',
     user_id: defaultProfile.id,
     type: 'periodic',
     wellbeing_index: 54,
@@ -64,48 +76,42 @@ const defaultCheckIns: CheckIn[] = [
     created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: 'ck_seed_03',
+    id: '11111111-1111-4000-a000-000000000003',
     user_id: defaultProfile.id,
     type: 'periodic',
     wellbeing_index: 74,
     answers: { p_mood: 4, p_stress: 2, p_sleep: 4, p_energy: 4, p_focus: 4, p_social: 4 },
-    summary: 'Feeling relaxed and energized after a restorative weekend.',
-    ai_summary: 'You felt refreshed and in the flow. Steady energy throughout.',
+    summary: 'Restored steady emotional balance after practicing grounding exercises.',
+    ai_summary: 'Your emotional state rebounded nicely with restful sleep and lower tension.',
     crisis_flag: false,
     language: 'en',
-    created_at: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
+    created_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
   },
 ];
 
-// Initial Seed Conversations
+// Initial Conversations
 const defaultConversations: Conversation[] = [
   {
-    id: 'conv_seed_01',
+    id: '22222222-2222-4000-a000-000000000001',
     user_id: defaultProfile.id,
-    title: 'Managing Exam Pressure & Sleep',
+    title: 'Exam Pressure & Sleep Check',
     language: 'en',
     attachment_count: 0,
-    last_message_preview: 'Take gentle care of yourself. Remember to pause between study blocks.',
+    last_message_preview: 'Take a gentle breath with me...',
     created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     last_message_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
   },
 ];
 
+// Initial Messages
 const defaultMessages: ChatMessage[] = [
   {
-    id: 'msg_01',
-    conversation_id: 'conv_seed_01',
-    role: 'user',
-    content: 'Hi, I have a big exam coming up in two days and I feel so restless.',
-    created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000 + 1000).toISOString(),
-  },
-  {
-    id: 'msg_02',
-    conversation_id: 'conv_seed_01',
+    id: '33333333-3333-4000-a000-000000000001',
+    conversation_id: '22222222-2222-4000-a000-000000000001',
     role: 'assistant',
     content:
-      "I hear you. Exam pressure can feel really intense, especially in the final few days. Remember that feeling anxious is a natural reaction when something matters to you. Would you like to try a quick 3-minute Box Breathing exercise together to calm your nervous system, or would you prefer to break down what's worrying you the most?",
-    created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000 + 3000).toISOString(),
+      "Hello, I'm your MindEase companion. Whether you're navigating exam anxiety, late-night thoughts, or just need a safe space to breathe, I'm here without any judgment. How are you feeling right now?",
+    created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
   },
 ];
 
@@ -114,7 +120,14 @@ export class MockBackendEngine {
   static getProfile(): UserProfile {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.PROFILE);
-      if (data) return JSON.parse(data);
+      if (data) {
+        const parsed = JSON.parse(data);
+        if (!parsed.id || !parsed.id.includes('-')) {
+          parsed.id = defaultProfile.id;
+          localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(parsed));
+        }
+        return parsed;
+      }
     } catch {
       // LocalStorage fallback
     }
@@ -122,7 +135,31 @@ export class MockBackendEngine {
   }
 
   static saveProfile(profile: UserProfile): void {
+    if (!profile.id || !profile.id.includes('-')) {
+      profile.id = defaultProfile.id;
+    }
     localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
+
+    // Real-time Supabase sync
+    Promise.resolve(
+      supabase.from('profiles').upsert({
+        id: profile.id,
+        email: profile.email || 'user@mindease.in',
+        display_name: profile.display_name,
+        avatar_initials: profile.avatar_initials,
+        avatar_url: profile.avatar_url,
+        preferred_language: profile.preferred_language,
+        onboarding_completed: profile.onboarding_completed,
+        baseline_wellbeing_index: profile.baseline_wellbeing_index,
+        deletion_requested: profile.deletion_requested,
+        deletion_scheduled_at: profile.deletion_scheduled_at,
+        deletion_cancelled_at: profile.deletion_cancelled_at,
+        deletion_severity: profile.deletion_severity,
+        deletion_alert_sent: profile.deletion_alert_sent,
+        notification_opt_out: profile.notification_opt_out,
+        updated_at: profile.updated_at || new Date().toISOString(),
+      })
+    ).catch(() => {});
   }
 
   static updateLanguage(lang: LanguageCode): UserProfile {
@@ -162,10 +199,11 @@ export class MockBackendEngine {
     const list = this.getCheckIns();
     const score = calculateWellBeingIndex(type, answers);
     const reflection = generateReflectiveSummary(type, score, answers, lang);
+    const profile = this.getProfile();
 
     const newCheckIn: CheckIn = {
-      id: `ck_${Date.now()}`,
-      user_id: this.getProfile().id,
+      id: generateUUID(),
+      user_id: profile.id,
       type,
       wellbeing_index: score,
       answers,
@@ -181,10 +219,26 @@ export class MockBackendEngine {
 
     // Update profile baseline if initial
     if (type === 'initial') {
-      const p = this.getProfile();
-      p.baseline_wellbeing_index = score;
-      this.saveProfile(p);
+      profile.baseline_wellbeing_index = score;
+      this.saveProfile(profile);
     }
+
+    // Real-time Supabase sync
+    this.saveProfile(profile);
+    Promise.resolve(
+      supabase.from('checkins').insert({
+        id: newCheckIn.id,
+        user_id: profile.id,
+        type: newCheckIn.type,
+        wellbeing_index: newCheckIn.wellbeing_index,
+        answers: newCheckIn.answers,
+        summary: newCheckIn.summary,
+        ai_summary: newCheckIn.ai_summary,
+        crisis_flag: newCheckIn.crisis_flag,
+        language: newCheckIn.language,
+        created_at: newCheckIn.created_at,
+      })
+    ).catch(() => {});
 
     return newCheckIn;
   }
@@ -193,16 +247,30 @@ export class MockBackendEngine {
   static getConversations(): Conversation[] {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.CONVERSATIONS);
-      if (data) return JSON.parse(data);
+      if (data) {
+        const parsed: Conversation[] = JSON.parse(data);
+        let changed = false;
+        parsed.forEach((c) => {
+          if (!c.id || !c.id.includes('-')) {
+            c.id = generateUUID();
+            changed = true;
+          }
+        });
+        if (changed) {
+          localStorage.setItem(STORAGE_KEYS.CONVERSATIONS, JSON.stringify(parsed));
+        }
+        return parsed;
+      }
     } catch {}
     return defaultConversations;
   }
 
   static createConversation(title?: string, lang: LanguageCode = 'en'): Conversation {
     const convs = this.getConversations();
+    const profile = this.getProfile();
     const newConv: Conversation = {
-      id: `conv_${Date.now()}`,
-      user_id: this.getProfile().id,
+      id: generateUUID(),
+      user_id: profile.id,
       title: title || (lang === 'hi' ? 'नई बातचीत' : 'New Conversation'),
       language: lang,
       attachment_count: 0,
@@ -212,6 +280,20 @@ export class MockBackendEngine {
     };
     convs.unshift(newConv);
     localStorage.setItem(STORAGE_KEYS.CONVERSATIONS, JSON.stringify(convs));
+
+    // Ensure profile & conversation exist in Supabase
+    this.saveProfile(profile);
+    Promise.resolve(
+      supabase.from('conversations').upsert({
+        id: newConv.id,
+        user_id: profile.id,
+        title: newConv.title,
+        language: newConv.language,
+        created_at: newConv.created_at,
+        last_message_at: newConv.last_message_at,
+      })
+    ).catch(() => {});
+
     return newConv;
   }
 
@@ -219,15 +301,34 @@ export class MockBackendEngine {
     const convs = this.getConversations().filter((c) => c.id !== id);
     localStorage.setItem(STORAGE_KEYS.CONVERSATIONS, JSON.stringify(convs));
 
-    const msgs = this.getMessages(id);
     const allMsgs = this.getAllMessages().filter((m) => m.conversation_id !== id);
     localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(allMsgs));
+
+    // Supabase Real-time delete
+    Promise.resolve(supabase.from('chat_messages').delete().eq('conversation_id', id))
+      .then(() => {
+        Promise.resolve(supabase.from('conversations').delete().eq('id', id)).catch(() => {});
+      })
+      .catch(() => {});
   }
 
   static getAllMessages(): ChatMessage[] {
     try {
       const data = localStorage.getItem(STORAGE_KEYS.MESSAGES);
-      if (data) return JSON.parse(data);
+      if (data) {
+        const parsed: ChatMessage[] = JSON.parse(data);
+        let changed = false;
+        parsed.forEach((m) => {
+          if (!m.id || !m.id.includes('-')) {
+            m.id = generateUUID();
+            changed = true;
+          }
+        });
+        if (changed) {
+          localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(parsed));
+        }
+        return parsed;
+      }
     } catch {}
     return defaultMessages;
   }
@@ -243,9 +344,18 @@ export class MockBackendEngine {
     attachment?: { url: string; type: 'image' | 'pdf' | 'document'; name: string }
   ): ChatMessage {
     const all = this.getAllMessages();
+    const profile = this.getProfile();
+    let validConvId = conversationId;
+
+    // Ensure conversation id is a valid UUID
+    if (!validConvId || !validConvId.includes('-')) {
+      const conv = this.createConversation();
+      validConvId = conv.id;
+    }
+
     const msg: ChatMessage = {
-      id: `msg_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      conversation_id: conversationId,
+      id: generateUUID(),
+      conversation_id: validConvId,
       role,
       content,
       attachment_url: attachment?.url || null,
@@ -259,15 +369,43 @@ export class MockBackendEngine {
 
     // Update conversation preview
     const convs = this.getConversations();
-    const idx = convs.findIndex((c) => c.id === conversationId);
+    const idx = convs.findIndex((c) => c.id === validConvId);
+    let convTitle = 'Conversation';
     if (idx !== -1) {
       convs[idx].last_message_preview = content.substring(0, 80);
       convs[idx].last_message_at = msg.created_at;
       if (attachment) {
         convs[idx].attachment_count = (convs[idx].attachment_count || 0) + 1;
       }
+      convTitle = convs[idx].title || convTitle;
       localStorage.setItem(STORAGE_KEYS.CONVERSATIONS, JSON.stringify(convs));
     }
+
+    // Real-time Supabase sync: Upsert Profile -> Upsert Conversation -> Insert Message
+    this.saveProfile(profile);
+    Promise.resolve(
+      supabase.from('conversations').upsert({
+        id: validConvId,
+        user_id: profile.id,
+        title: convTitle,
+        language: profile.preferred_language || 'en',
+        last_message_at: msg.created_at,
+      })
+    )
+      .then(() => {
+        Promise.resolve(
+          supabase.from('chat_messages').insert({
+            id: msg.id,
+            conversation_id: validConvId,
+            role: msg.role,
+            content: msg.content,
+            attachment_url: msg.attachment_url,
+            attachment_type: msg.attachment_type,
+            created_at: msg.created_at,
+          })
+        ).catch(() => {});
+      })
+      .catch(() => {});
 
     return msg;
   }
@@ -278,16 +416,16 @@ export class MockBackendEngine {
     p.deletion_requested = true;
     p.deletion_scheduled_at = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
     p.deletion_cancelled_at = null;
-    p.deletion_severity = 'none'; // Initial severity assessment placeholder
+    p.deletion_severity = 'none';
     p.updated_at = new Date().toISOString();
     this.saveProfile(p);
 
-    // Write deletion log
+    const logId = generateUUID();
     const logs: DeletionLog[] = JSON.parse(
       localStorage.getItem(STORAGE_KEYS.DELETION_LOG) || '[]'
     );
     logs.push({
-      id: `del_${Date.now()}`,
+      id: logId,
       user_id: p.id,
       reason,
       requested_at: new Date().toISOString(),
@@ -295,6 +433,16 @@ export class MockBackendEngine {
       purged_at: null,
     });
     localStorage.setItem(STORAGE_KEYS.DELETION_LOG, JSON.stringify(logs));
+
+    // Supabase sync
+    Promise.resolve(
+      supabase.from('deletion_log').insert({
+        id: logId,
+        user_id: p.id,
+        reason,
+        requested_at: new Date().toISOString(),
+      })
+    ).catch(() => {});
 
     return p;
   }
@@ -333,20 +481,20 @@ export class MockBackendEngine {
         type: c.type,
         wellbeing_index: c.wellbeing_index,
         summary: c.summary,
+        ai_summary: c.ai_summary,
         created_at: c.created_at,
       })),
       conversations: conversations.map((conv) => ({
         id: conv.id,
         title: conv.title,
-        language: conv.language,
         created_at: conv.created_at,
         messages: messages
           .filter((m) => m.conversation_id === conv.id)
           .map((m) => ({
+            id: m.id,
             role: m.role,
             content: m.content,
             attachment_name: m.attachment_name,
-            attachment_type: m.attachment_type,
             created_at: m.created_at,
           })),
       })),
