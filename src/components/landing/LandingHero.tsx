@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { audioEngine } from '../../lib/audio/audioEngine';
 
 interface LandingHeroProps {
   onStartCheckIn: () => void;
@@ -88,25 +87,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   }, []);
 
   const toggleMute = () => {
-    const nextMuted = !isMuted;
-    setIsMuted(nextMuted);
-    audioEngine.setMuted(nextMuted);
-
     if (videoRef.current) {
+      const nextMuted = !isMuted;
       videoRef.current.muted = nextMuted;
-      videoRef.current.volume = 1.0;
-
-      if (!nextMuted) {
-        // 1. Amplify the video audio by 3.8x with Web Audio API for punchy 100% volume
-        audioEngine.amplifyMediaElement(videoRef.current, 3.8);
-        // 2. Start lively 432Hz/528Hz calming harmonic ambient music
-        audioEngine.startAmbientSoundscape();
-
-        if (videoRef.current.paused) {
-          videoRef.current.play().catch(() => {});
-        }
-      } else {
-        audioEngine.stopAmbientSoundscape();
+      setIsMuted(nextMuted);
+      if (!nextMuted && videoRef.current.paused) {
+        videoRef.current.play().catch(() => {});
       }
     }
   };
@@ -135,39 +121,21 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         />
       </div>
 
-      {/* Lively Sound Controller (Floating at bottom-left, z-20) */}
-      <div className="absolute bottom-6 sm:bottom-8 left-6 sm:left-8 z-20 flex items-center gap-2.5">
-        <button
-          type="button"
-          id="video-mute-toggle"
-          onClick={toggleMute}
-          aria-label={isMuted ? 'Unmute video & ambient audio' : 'Mute sound'}
-          aria-pressed={!isMuted}
-          className="rounded-full p-3.5 sm:p-4 bg-black text-white hover:scale-105 transition-all cursor-pointer flex items-center gap-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.25)] border border-stone-800 focus:outline-none focus:ring-2 focus:ring-black/40 group"
-        >
-          {isMuted ? (
-            <VolumeX className="w-5 h-5 text-stone-300" aria-hidden="true" />
-          ) : (
-            <Volume2 className="w-5 h-5 text-emerald-400 animate-pulse" aria-hidden="true" />
-          )}
-
-          <span className="text-xs font-semibold tracking-wide pr-1 hidden sm:inline-block">
-            {isMuted ? (
-              <span>🔇 {language === 'hi' ? 'ध्वनि चालू करें (100%)' : 'Enable Sound (100%)'}</span>
-            ) : (
-              <span className="text-emerald-300 flex items-center gap-1.5">
-                <span className="inline-flex gap-0.5 items-end h-3.5">
-                  <span className="w-1 bg-emerald-400 rounded-full animate-[bounce_0.8s_infinite_100ms] h-3" />
-                  <span className="w-1 bg-emerald-400 rounded-full animate-[bounce_0.8s_infinite_300ms] h-2" />
-                  <span className="w-1 bg-emerald-400 rounded-full animate-[bounce_0.8s_infinite_200ms] h-3.5" />
-                  <span className="w-1 bg-emerald-400 rounded-full animate-[bounce_0.8s_infinite_400ms] h-2.5" />
-                </span>
-                {language === 'hi' ? 'ध्वनि सक्रिय (100% लाउड)' : 'Sound: 100% Loud & Lively'}
-              </span>
-            )}
-          </span>
-        </button>
-      </div>
+      {/* Mute / Unmute Button (Sibling of video, z-20) */}
+      <button
+        type="button"
+        id="video-mute-toggle"
+        onClick={toggleMute}
+        aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+        aria-pressed={!isMuted}
+        className="absolute bottom-8 left-8 z-20 rounded-full p-3 bg-[#000000] text-white text-sm transition-transform hover:scale-[1.03] cursor-pointer flex items-center justify-center shadow-lg focus:outline-none focus:ring-2 focus:ring-black/20"
+      >
+        {isMuted ? (
+          <VolumeX className="w-5 h-5" aria-hidden="true" />
+        ) : (
+          <Volume2 className="w-5 h-5" aria-hidden="true" />
+        )}
+      </button>
 
       {/* Hero Content Section (z-10) */}
       <section

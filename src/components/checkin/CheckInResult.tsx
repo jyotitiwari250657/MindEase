@@ -1,6 +1,5 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import { audioEngine } from '../../lib/audio/audioEngine';
 import type { CheckIn } from '../../types';
 import {
   Sparkles,
@@ -28,10 +27,6 @@ export const CheckInResult: React.FC<CheckInResultProps> = ({
   onOpenTools,
 }) => {
   const { t, language } = useLanguage();
-
-  useEffect(() => {
-    audioEngine.playCelebrationChime();
-  }, []);
 
   const score = checkin.wellbeing_index;
   const isGrounded = score >= 70;

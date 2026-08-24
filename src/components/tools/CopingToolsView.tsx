@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { copingToolsList } from '../../lib/tools/copingToolsData';
-import { audioEngine } from '../../lib/audio/audioEngine';
 import type { CopingTool } from '../../types';
 import {
   Wind,
@@ -30,14 +29,6 @@ export const CopingToolsView: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [soundEnabled, setSoundEnabled] = useState(false);
 
-  const handleToggleSound = () => {
-    const next = !soundEnabled;
-    setSoundEnabled(next);
-    if (next) {
-      audioEngine.playSingingBowlChime(528, 2.5, 0.4);
-    }
-  };
-
   const getToolIcon = (iconName: string) => {
     switch (iconName) {
       case 'Wind':
@@ -63,24 +54,11 @@ export const CopingToolsView: React.FC = () => {
     setCompletedCycles(0);
   };
 
-  // Breathing & Timer Runner with Audio Guide Chimes
+  // Breathing & Timer Runner
   useEffect(() => {
     let interval: number | undefined;
 
     if (isRunning && selectedTool && selectedTool.steps[activeStepIdx]?.durationSeconds) {
-      const currentStep = selectedTool.steps[activeStepIdx];
-      if (soundEnabled && currentStep) {
-        const stepName = currentStep.titleKey.toLowerCase();
-        const duration = currentStep.durationSeconds || 4;
-        if (stepName.includes('inhale')) {
-          audioEngine.playInhaleTone(duration);
-        } else if (stepName.includes('exhale')) {
-          audioEngine.playExhaleTone(duration);
-        } else {
-          audioEngine.playSingingBowlChime(432, duration, 0.35);
-        }
-      }
-
       interval = window.setInterval(() => {
         setTimerSeconds((prev) => {
           if (prev <= 1) {
@@ -88,9 +66,6 @@ export const CopingToolsView: React.FC = () => {
             const nextIdx = (activeStepIdx + 1) % selectedTool.steps.length;
             if (nextIdx === 0) {
               setCompletedCycles((c) => c + 1);
-              if (soundEnabled) {
-                audioEngine.playCelebrationChime();
-              }
             }
             setActiveStepIdx(nextIdx);
             return selectedTool.steps[nextIdx]?.durationSeconds || 4;
@@ -101,7 +76,7 @@ export const CopingToolsView: React.FC = () => {
     }
 
     return () => clearInterval(interval);
-  }, [isRunning, activeStepIdx, selectedTool, soundEnabled]);
+  }, [isRunning, activeStepIdx, selectedTool]);
 
   const filteredTools = copingToolsList.filter((tool) => {
     if (selectedCategory === 'all') return true;
@@ -184,7 +159,7 @@ export const CopingToolsView: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 type="button"
-                onClick={handleToggleSound}
+                onClick={() => setSoundEnabled(!soundEnabled)}
                 className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-stone-300 transition-colors cursor-pointer"
                 title={soundEnabled ? 'Mute tone' : 'Enable ambient tone'}
               >
