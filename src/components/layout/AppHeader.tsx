@@ -117,7 +117,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             aria-label="Change Language"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-stone-200/80 hover:border-black text-xs font-medium text-stone-800 bg-white/90 hover:bg-white transition-colors cursor-pointer shadow-sm"
           >
-            <Globe className="w-3.5 h-3.5 text-stone-600" />
+            <img src="/logo.png" alt="MindEase" className="w-3.5 h-3.5 rounded-md object-contain bg-black" />
             <span>
               {language === 'hi'
                 ? 'हिन्दी'

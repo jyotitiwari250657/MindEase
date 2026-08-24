@@ -100,8 +100,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenLanguageModal 
       {/* 2. Language Preference */}
       <div className="rounded-3xl bg-white border border-stone-200 p-6 sm:p-8 shadow-sm flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-stone-100 flex items-center justify-center text-stone-800">
-            <Globe className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-2xl bg-black flex items-center justify-center p-1.5 shadow-xs">
+            <img src="/logo.png" alt="MindEase Logo" className="w-full h-full object-contain" />
           </div>
           <div>
             <h3 className="font-serif text-lg text-black">{t('settings_lang_label')}</h3>

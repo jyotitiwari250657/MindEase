@@ -2,7 +2,7 @@ import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import type { LanguageCode } from '../../types';
-import { Check, Globe2, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 
 interface LanguageSelectionModalProps {
   isOpen: boolean;
@@ -66,8 +66,12 @@ export const LanguageSelectionModal: React.FC<LanguageSelectionModalProps> = ({
           <X className="w-4 h-4" />
         </button>
 
-        <div className="w-12 h-12 rounded-2xl bg-stone-100 flex items-center justify-center mx-auto mb-3 text-black">
-          <Globe2 className="w-6 h-6" />
+        <div className="w-14 h-14 rounded-2xl bg-black flex items-center justify-center mx-auto mb-3.5 p-2 shadow-md">
+          <img
+            src="/logo.png"
+            alt="MindEase Logo"
+            className="w-full h-full object-contain"
+          />
         </div>
 
         <h2 className="font-serif text-2xl sm:text-3xl text-black mb-1 tracking-tight">
