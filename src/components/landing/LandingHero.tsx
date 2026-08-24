@@ -102,57 +102,57 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       case 'hi':
         return (
           <>
-            तूफान आने से <span className="italic text-[#6F6F6F]">पहले</span>, हम{' '}
-            <span className="italic text-[#6F6F6F]">खामोशी</span> को पहचानते हैं।
+            तूफान आने से <span className="italic opacity-70">पहले</span>, हम{' '}
+            <span className="italic opacity-70">खामोशी</span> को पहचानते हैं।
           </>
         );
       case 'ta':
         return (
           <>
-            புயல் வீசுவதற்கு <span className="italic text-[#6F6F6F]">முன்</span>, நாம்{' '}
-            <span className="italic text-[#6F6F6F]">அமைதியைக்</span> கவனிக்கிறோம்.
+            புயல் வீசுவதற்கு <span className="italic opacity-70">முன்</span>, நாம்{' '}
+            <span className="italic opacity-70">அமைதியைக்</span> கவனிக்கிறோம்.
           </>
         );
       case 'bn':
         return (
           <>
-            ঝড়ের <span className="italic text-[#6F6F6F]">আগে</span>, ನಾವು{' '}
-            <span className="italic text-[#6F6F6F]">নীরবতাকে</span> উপলব্ধি করি।
+            ঝড়ের <span className="italic opacity-70">আগে</span>, আমরা{' '}
+            <span className="italic opacity-70">নীরবতাকে</span> উপলব্ধি করি।
           </>
         );
       case 'te':
         return (
           <>
-            తుఫాను రాకముందే <span className="italic text-[#6F6F6F]">ముందు</span>, మేము{' '}
-            <span className="italic text-[#6F6F6F]">నిశ్శబ్దాన్ని</span> గమనిస్తాము.
+            తుఫాను రాకముందే <span className="italic opacity-70">ముందు</span>, మేము{' '}
+            <span className="italic opacity-70">నిశ్శబ్దాన్ని</span> గమనిస్తాము.
           </>
         );
       case 'mr':
         return (
           <>
-            वादळापूर्वी <span className="italic text-[#6F6F6F]">आधी</span>, आम्ही{' '}
-            <span className="italic text-[#6F6F6F]">शांतता</span> ओळखतो.
+            वादळापूर्वी <span className="italic opacity-70">आधी</span>, आम्ही{' '}
+            <span className="italic opacity-70">शांतता</span> ओळखतो.
           </>
         );
       case 'gu':
         return (
           <>
-            તોફાન આવે તે <span className="italic text-[#6F6F6F]">પહેલાં</span>, અમે{' '}
-            <span className="italic text-[#6F6F6F]">શાંતિને</span> ઓળખીએ છીએ.
+            તોફાન આવે તે <span className="italic opacity-70">પહેલાં</span>, અમે{' '}
+            <span className="italic opacity-70">શાંતિને</span> ઓળખીએ છીએ.
           </>
         );
       case 'kn':
         return (
           <>
-            ಬಿರುಗಾಳಿ ಬರುವ <span className="italic text-[#6F6F6F]">ಮುನ್ನ</span>, ನಾವು{' '}
-            <span className="italic text-[#6F6F6F]">ಮೌನವನ್ನು</span> ಗಮನಿಸುತ್ತೇವೆ.
+            ಬಿರುಗಾಳಿ ಬರುವ <span className="italic opacity-70">ಮುನ್ನ</span>, ನಾವು{' '}
+            <span className="italic opacity-70">ಮೌನವನ್ನು</span> ಗಮನಿಸುತ್ತೇವೆ.
           </>
         );
       default:
         return (
           <>
-            Before <span className="italic text-[#6F6F6F]">the storm</span>, we notice{' '}
-            <span className="italic text-[#6F6F6F]">the quiet</span>.
+            Before <span className="italic opacity-70">the storm</span>, we notice{' '}
+            <span className="italic opacity-70">the quiet</span>.
           </>
         );
     }
@@ -167,7 +167,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       case 'bn':
         return 'একটি সর্বদা বিনামূল্যে উপলব্ধ AI সঙ্গী যা আপনার মানসিক অবস্থা বোঝে এবং মানসিক চাপ কমাতে সাহায্য করে — ভারতীয় হেল্পলাইন এক ট্যাপে উপলব্ধ।';
       case 'te':
-        return 'మీ మానసిక స్థితిని అర్థం చేసుకునే 24×7 ఉచిత AI మిత్రుడు — ఒత్తిడిని ముందే గుర్తించి ఉపశమన పద్ధతులను అందిస్తుంది.';
+        return 'మీ మానసిక స్థితిని అర్థం చేసుకునే 24×7 ఉచిత AI మిత్రుడు — ఒత్తిడిని ముందే గుర్తించి ఉపशమన పద్ధతులను అందిస్తుంది.';
       case 'mr':
         return 'तुमची मानसिक स्थिती समजून घेणारा २४×७ विनामूल्य AI मित्र — तणाव वाढण्यापूर्वीच ओळखतो आणि मनाला शांत करतो.';
       case 'gu':
@@ -221,20 +221,29 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
       {/* Hero Content Section (z-10) */}
       <section
-        className="relative z-10 flex flex-col items-center justify-center px-6 pb-40 text-center"
+        className="relative z-10 flex flex-col items-center justify-center px-6 pb-40 text-center pointer-events-auto"
         style={{ paddingTop: 'calc(8rem - 75px)' }}
       >
         <h1
           id="hero-headline"
-          className="font-serif text-5xl sm:text-7xl md:text-8xl font-normal max-w-7xl text-[#000000] animate-fade-rise select-none"
-          style={{ lineHeight: 0.95, letterSpacing: '-2.46px' }}
+          className="font-serif text-5xl sm:text-7xl md:text-8xl font-normal max-w-7xl animate-fade-rise select-none text-white mix-blend-difference"
+          style={{
+            lineHeight: 0.95,
+            letterSpacing: '-2.46px',
+            mixBlendMode: 'difference',
+            color: '#ffffff',
+          }}
         >
           {renderHeadline()}
         </h1>
 
         <p
           id="hero-description"
-          className="text-base sm:text-lg max-w-2xl mt-8 leading-relaxed text-[#6F6F6F] animate-fade-rise-delay"
+          className="text-base sm:text-lg max-w-2xl mt-8 leading-relaxed animate-fade-rise-delay text-white mix-blend-difference opacity-90"
+          style={{
+            mixBlendMode: 'difference',
+            color: '#ffffff',
+          }}
         >
           {renderDescription()}
         </p>
