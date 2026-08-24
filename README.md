@@ -1,7 +1,7 @@
 # MindEase® — Before the storm, we notice the quiet. 🌿
 
 <p align="center">
-  <img src="public/favicon.svg" alt="MindEase Logo" width="96" height="96" />
+  <img src="public/logo.png" alt="MindEase Logo" width="96" height="96" style="border-radius: 20px;" />
 </p>
 
 <p align="center">

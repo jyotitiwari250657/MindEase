@@ -28,9 +28,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           type="button"
           onClick={() => onNavigate('landing')}
           title="Return to MindEase Landing Page (#landing)"
-          className="font-serif text-2xl sm:text-3xl tracking-tight text-[#000000] flex items-center select-none hover:opacity-80 transition-opacity cursor-pointer text-left"
+          className="flex items-center gap-2.5 font-serif text-2xl sm:text-3xl tracking-tight text-[#000000] select-none hover:opacity-80 transition-opacity cursor-pointer text-left"
         >
-          MindEase<sup className="text-xs ml-0.5 font-sans font-medium">®</sup>
+          <img
+            src="/logo.png"
+            alt="MindEase Logo"
+            className="w-8 h-8 rounded-xl object-contain shadow-xs bg-black p-0.5"
+          />
+          <span>MindEase<sup className="text-xs ml-0.5 font-sans font-medium">®</sup></span>
         </button>
 
         {/* Desktop Navigation Links */}
