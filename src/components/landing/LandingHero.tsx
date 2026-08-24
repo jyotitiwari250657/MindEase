@@ -86,13 +86,45 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     };
   }, []);
 
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const gainNodeRef = useRef<GainNode | null>(null);
+
   const toggleMute = () => {
     if (videoRef.current) {
       const nextMuted = !isMuted;
-      videoRef.current.muted = nextMuted;
       setIsMuted(nextMuted);
-      if (!nextMuted && videoRef.current.paused) {
-        videoRef.current.play().catch(() => {});
+      videoRef.current.muted = nextMuted;
+      videoRef.current.volume = 1.0;
+
+      if (!nextMuted) {
+        // Boost the video's original music volume cleanly
+        if (!audioCtxRef.current) {
+          const AudioCtx =
+            window.AudioContext ||
+            (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          const ctx = new AudioCtx();
+          audioCtxRef.current = ctx;
+
+          try {
+            const source = ctx.createMediaElementSource(videoRef.current);
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(3.0, ctx.currentTime);
+            gainNodeRef.current = gain;
+
+            source.connect(gain);
+            gain.connect(ctx.destination);
+          } catch {
+            // Already connected
+          }
+        }
+
+        if (audioCtxRef.current && audioCtxRef.current.state === 'suspended') {
+          audioCtxRef.current.resume().catch(() => {});
+        }
+
+        if (videoRef.current.paused) {
+          videoRef.current.play().catch(() => {});
+        }
       }
     }
   };
